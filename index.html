@@ -1,0 +1,2965 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6e78">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <title>Track</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <style>
+    /* Layout: one column, mobile first. Mark today on top; the month's attendance,
+       calendar and hours below. */
+    :root {
+      --bg: #f4f6f7;
+      --surface: #ffffff;
+      --ink: #17232a;
+      --muted: #5b6b73;
+      --line: #dde3e6;
+      --accent: #0f6e78;
+      --accent-soft: #e2f0f1;
+      --good: #1d7a46;
+      --good-soft: #e3f3e9;
+      --bad: #b8432c;
+      --bad-soft: #f8e6e1;
+      --warn: #a06a0b;
+      --warn-soft: #fbefd6;
+
+      --wfo: #1d7a46;
+      --wfo-soft: #e3f3e9;
+      --wfh: #2563a8;
+      --wfh-soft: #e4edf8;
+      --credit: #6d3bd4;
+      --credit-soft: #ece5fb;
+      --holiday: #a06a0b;
+      --holiday-soft: #fbefd6;
+      --leave: #b8432c;
+      --leave-soft: #f8e6e1;
+      --weekend: #5b6b73;
+      --weekend-soft: #e9edef;
+
+      --h-sleep: #8a9aa3;
+      --h-office: #2563a8;
+      --h-deep: #0f6e78;
+      --h-family: #c58a1a;
+      --h-health: #b8487e;
+
+      --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+      --r: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1619;
+        --surface: #162126;
+        --ink: #e3ebee;
+        --muted: #93a5ad;
+        --line: #26353c;
+        --accent: #5cc3cc;
+        --accent-soft: #163a3f;
+        --good: #5fcf8e;
+        --good-soft: #17352a;
+        --bad: #f08a72;
+        --bad-soft: #3b2019;
+        --warn: #e7b452;
+        --warn-soft: #3a2f16;
+
+        --wfo: #5fcf8e;
+        --wfo-soft: #17352a;
+        --wfh: #7fb2ec;
+        --wfh-soft: #172a40;
+        --credit: #b49bf0;
+        --credit-soft: #2a2140;
+        --holiday: #e7b452;
+        --holiday-soft: #3a2f16;
+        --leave: #f08a72;
+        --leave-soft: #3b2019;
+        --weekend: #93a5ad;
+        --weekend-soft: #1f2b31;
+
+        --h-sleep: #5d6d75;
+        --h-office: #7fb2ec;
+        --h-deep: #5cc3cc;
+        --h-family: #e7b452;
+        --h-health: #e08bb0;
+        color-scheme: dark;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.45 var(--font-ui);
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: default;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 13px;
+    }
+
+    .num {
+      font-family: var(--font-data);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top bar */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    #auth {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+    }
+
+    .who {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 40vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 12px 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .banner {
+      max-width: 720px;
+      margin: 10px auto 0;
+      padding: 10px 14px;
+      border-radius: var(--r);
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
+    .banner.warn {
+      background: var(--warn-soft);
+    }
+
+    @media (max-width: 744px) {
+      .banner {
+        margin: 10px 12px 0;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 14px 16px;
+    }
+
+    .card>h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .card>h2 .aside {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+
+    .loading {
+      color: var(--muted);
+      text-align: center;
+      padding: 40px 16px;
+    }
+
+    .pubmonth,
+    .landing {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .landing {
+      padding: 18px;
+      text-align: center;
+    }
+
+    .landing h1 {
+      margin: 8px 0 4px;
+      font-size: 20px;
+    }
+
+    .landing .muted {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .landing .line {
+      margin: 14px 0 0;
+      color: var(--accent);
+      font-size: 15px;
+      transition: opacity 0.3s;
+    }
+
+    .scene .tiles {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .scene .tiles i {
+      height: 20px;
+      border-radius: 6px;
+      background: var(--bg);
+      transition: background-color 0.9s, opacity 0.9s;
+    }
+
+    .scene .flow {
+      display: flex;
+      gap: 3px;
+      height: 12px;
+      margin-top: 14px;
+    }
+
+    .scene .flow i {
+      flex: 1 1 0;
+      border-radius: 6px;
+      transition: flex-grow 1.2s;
+    }
+
+    #signin {
+      display: flex;
+      justify-content: center;
+      min-height: 44px;
+      align-items: center;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      min-height: 36px;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn.primary {
+        color: #0f1619;
+      }
+    }
+
+    .btn.ghost {
+      background: transparent;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+    }
+
+    .icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 20px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .icon:disabled {
+      opacity: 0.3;
+    }
+
+    /* Month bar */
+    .monthbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 0;
+    }
+
+    .monthbar .mid {
+      text-align: center;
+    }
+
+    .monthbar h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .tag.live {
+      background: var(--good-soft);
+      color: var(--good);
+    }
+
+    .tag.lock {
+      background: var(--weekend-soft);
+      color: var(--muted);
+    }
+
+    /* Day card */
+    .dayhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dayhead .mid {
+      text-align: center;
+    }
+
+    .dayhead .date {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .dayhead .tag {
+      margin-left: 6px;
+      vertical-align: 2px;
+    }
+
+    .tag.today {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .fld {
+      margin-top: 14px;
+    }
+
+    .fld:first-of-type {
+      margin-top: 0;
+    }
+
+    .fld-h {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      --c: var(--accent);
+      --cs: var(--accent-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 7px 13px;
+      min-height: 38px;
+      font-size: 14px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .chip.typed::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      flex: none;
+    }
+
+    .chip.on {
+      background: var(--cs);
+      border-color: var(--c);
+      font-weight: 600;
+    }
+
+    .chip.suggest:not(.on) {
+      border-style: dashed;
+      border-color: var(--c);
+    }
+
+    .chip.add {
+      color: var(--accent);
+      border-style: dashed;
+    }
+
+    .chip:disabled:not(.on) {
+      opacity: 0.55;
+    }
+
+    .t-wfo {
+      --c: var(--wfo);
+      --cs: var(--wfo-soft);
+    }
+
+    .t-wfh {
+      --c: var(--wfh);
+      --cs: var(--wfh-soft);
+    }
+
+    .t-credit {
+      --c: var(--credit);
+      --cs: var(--credit-soft);
+    }
+
+    .t-holiday {
+      --c: var(--holiday);
+      --cs: var(--holiday-soft);
+    }
+
+    .t-leave {
+      --c: var(--leave);
+      --cs: var(--leave-soft);
+    }
+
+    .t-weekend {
+      --c: var(--weekend);
+      --cs: var(--weekend-soft);
+    }
+
+    .t-other {
+      --c: var(--accent);
+      --cs: var(--accent-soft);
+    }
+
+    .t-unknown {
+      --c: var(--muted);
+      --cs: var(--weekend-soft);
+    }
+
+    .ticks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 48px;
+      font-size: 14px;
+    }
+
+    .tick .box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--line);
+      flex: none;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .tick.on {
+      border-color: var(--good);
+      background: var(--good-soft);
+      font-weight: 600;
+    }
+
+    .tick.on .box {
+      background: var(--good);
+      border-color: var(--good);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .tick.on .box {
+        color: #0f1619;
+      }
+    }
+
+    .tick:disabled:not(.on) {
+      opacity: 0.6;
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 10px 12px;
+      resize: vertical;
+      min-height: 64px;
+      font-size: 15px;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .note {
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .save-state {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      min-height: 16px;
+    }
+
+    .save-state.ok {
+      color: var(--good);
+    }
+
+    .save-state.bad {
+      color: var(--bad);
+    }
+
+    .dayfoot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    /* Attendance */
+    .att-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .big {
+      font-family: var(--font-data);
+      font-size: 40px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .big span {
+      font-size: 20px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .big-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status.good {
+      background: var(--good-soft);
+      color: var(--good);
+    }
+
+    .status.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .status.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .meter {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin: 14px 0 6px;
+      overflow: hidden;
+    }
+
+    .meter i {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 999px;
+      background: var(--wfo);
+    }
+
+    .meter i.credit {
+      background: var(--credit);
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin: 12px 0 0;
+    }
+
+    .facts div {
+      min-width: 0;
+    }
+
+    .facts dt {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .facts dd {
+      margin: 0;
+      font-family: var(--font-data);
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .facts dd small {
+      font-family: var(--font-ui);
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 12px;
+    }
+
+    .callout {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg);
+    }
+
+    .callout.bad {
+      background: var(--bad-soft);
+    }
+
+    .callout.warn {
+      background: var(--warn-soft);
+    }
+
+    .callout.good {
+      background: var(--good-soft);
+    }
+
+    .formula {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-bottom: 2px;
+    }
+
+    /* No specificity, so a category's own colour wins. */
+    :where(.cal) {
+      --c: var(--muted);
+      --cs: transparent;
+    }
+
+    .cal {
+      position: relative;
+      aspect-ratio: 1 / 1.05;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--cs);
+      padding: 4px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .cal b {
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--font-data);
+    }
+
+    .cal small {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--c);
+      letter-spacing: 0.02em;
+    }
+
+    .cal.blank {
+      border: 0;
+      background: none;
+    }
+
+    .cal.future {
+      opacity: 0.55;
+    }
+
+    .cal.planned {
+      opacity: 0.85;
+      border-style: dashed;
+      border-color: var(--c);
+    }
+
+    .cal.today {
+      border: 2px solid var(--accent);
+    }
+
+    .cal.sel {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+    }
+
+    .cal.missed {
+      border-style: dashed;
+      border-color: var(--bad);
+    }
+
+    .cal.missed small {
+      color: var(--bad);
+    }
+
+    .cal .pips {
+      position: absolute;
+      left: 18%;
+      right: 18%;
+      bottom: 5px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .cal .pips::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: calc(var(--p) * 100%);
+      background: var(--good);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend i {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: var(--c);
+    }
+
+    /* Hours */
+    .stack {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .stack i {
+      height: 100%;
+    }
+
+    .hrows {
+      display: grid;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .hrow {
+      display: grid;
+      grid-template-columns: 14px 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .hrow .sw {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+    }
+
+    .hrow .num {
+      text-align: right;
+    }
+
+    .hrow .avg {
+      color: var(--muted);
+      font-size: 12px;
+      min-width: 62px;
+      text-align: right;
+    }
+
+    /* Overall averages */
+    .avgs {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .avgs th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+      padding: 6px 0 6px 10px;
+      vertical-align: bottom;
+    }
+
+    .avgs th:first-child,
+    .avgs td:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+
+    .avgs td {
+      text-align: right;
+      padding: 7px 0 7px 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .avgs .lab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avgs .sw {
+      flex: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 4px;
+    }
+
+    .tips {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .tips li {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      background: var(--bg);
+    }
+
+    .tips li.good {
+      background: var(--good-soft);
+    }
+
+    .tips li.warn {
+      background: var(--warn-soft);
+    }
+
+    .dayhours {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Habits */
+    .bars {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-h {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      gap: 8px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .counts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .count {
+      font-size: 13px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+
+    .count b {
+      font-family: var(--font-data);
+    }
+
+    .sub-h {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 0 0;
+    }
+
+    /* History */
+    .hist {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .hist th {
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0 6px 6px;
+    }
+
+    .hist td {
+      padding: 9px 6px;
+      border-top: 1px solid var(--line);
+    }
+
+    .hist td.num,
+    .hist th.num {
+      text-align: right;
+    }
+
+    .hist tr.link {
+      cursor: pointer;
+    }
+
+    .hist tr.link:hover td {
+      background: var(--bg);
+    }
+
+    .hist tr.cur td:first-child {
+      font-weight: 600;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill.good {
+      background: var(--good-soft);
+      color: var(--good);
+    }
+
+    .pill.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .pill.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    /* Settings */
+    details.card>summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    details.card>summary::after {
+      content: "+";
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    details[open].card>summary::after {
+      content: "–";
+    }
+
+    details.card>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .cfg {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .cfg th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    .cfg td {
+      padding: 6px;
+      border-top: 1px solid var(--line);
+    }
+
+    .cfg td.num,
+    .cfg th.num {
+      text-align: right;
+    }
+
+    .cfg tr.off td {
+      opacity: 0.5;
+    }
+
+    .cfg-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0;
+      font-size: 14px;
+    }
+
+    .cfg-list li {
+      padding: 7px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .cfg-list .muted {
+      font-size: 12px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    /* Modal */
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 0;
+      width: min(460px, calc(100vw - 24px));
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    dialog::backdrop {
+      background: rgba(10, 18, 22, 0.45);
+    }
+
+    .mform {
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .mform h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .f {
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .f input,
+    .f select,
+    fieldset input {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 10px 12px;
+      font-size: 16px;
+      color: var(--ink);
+      font-weight: 400;
+      width: 100%;
+    }
+
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px 12px;
+      margin: 0;
+    }
+
+    fieldset legend {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+
+    .hrs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hrs.four {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (min-width: 560px) {
+      .hrs.four {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .hrs label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hint {
+      margin: -4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .total {
+      margin: 0;
+      font-size: 13px;
+      font-family: var(--font-data);
+    }
+
+    .total.bad {
+      color: var(--bad);
+    }
+
+    .radios {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .radios input[type="radio"] {
+      width: auto;
+      flex: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .radios label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .chk {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .merr {
+      margin: 0;
+      color: var(--bad);
+      font-size: 13px;
+    }
+
+    .mact {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Day sheet: a bottom sheet on phones, a centred dialog from tablet width up */
+    body.noscroll {
+      overflow: hidden;
+    }
+
+    dialog.sheet {
+      margin: auto auto 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 92dvh;
+      border-radius: 18px 18px 0 0;
+      border-bottom: 0;
+      overflow: hidden;
+      animation: sheet-up 0.2s ease-out;
+    }
+
+    .sheet-in {
+      display: flex;
+      flex-direction: column;
+      max-height: 92dvh;
+    }
+
+    .grip {
+      width: 40px;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--line);
+      margin: 8px auto 0;
+      flex: none;
+    }
+
+    .sheet-head {
+      display: grid;
+      grid-template-columns: 40px 1fr 40px 40px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid var(--line);
+      flex: none;
+    }
+
+    .sheet-head .mid {
+      text-align: center;
+      min-width: 0;
+    }
+
+    .sheet-head .date {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .sheet-head .tag {
+      margin-left: 6px;
+      vertical-align: 2px;
+    }
+
+    .sheet-head .sub {
+      margin-top: 4px;
+      min-height: 22px;
+    }
+
+    .sheet-head .close {
+      font-size: 15px;
+    }
+
+    .sheet-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sheet-foot {
+      margin: 0;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      flex: none;
+    }
+
+    .chip.mini {
+      min-height: 0;
+      padding: 2px 10px;
+      font-size: 12px;
+    }
+
+    @keyframes sheet-up {
+      from {
+        transform: translateY(40px);
+        opacity: 0;
+      }
+
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    @media (min-width: 640px) {
+      dialog.sheet {
+        margin: auto;
+        width: min(640px, calc(100vw - 48px));
+        max-height: 86vh;
+        border-radius: 18px;
+        border-bottom: 1px solid var(--line);
+        animation-name: sheet-in;
+      }
+
+      .sheet-in {
+        max-height: 86vh;
+      }
+
+      .grip {
+        display: none;
+      }
+
+      .sheet-head {
+        padding-top: 14px;
+      }
+
+      .sheet-foot {
+        padding-bottom: 12px;
+      }
+    }
+
+    @keyframes sheet-in {
+      from {
+        transform: scale(0.97);
+        opacity: 0;
+      }
+
+      to {
+        transform: none;
+        opacity: 1;
+      }
+    }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 24px);
+      z-index: 50;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 560px) {
+      .ticks {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .facts {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .cal {
+        aspect-ratio: 1 / 0.78;
+      }
+
+      .cal b {
+        font-size: 14px;
+      }
+
+      .cal small {
+        font-size: 10.5px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* The hidden attribute must win over display:flex/grid set on classes above */
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Today strip: status at a glance, one button to mark */
+    .today-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .today-row .date {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .today-row .tag {
+      margin-left: 6px;
+      vertical-align: 2px;
+    }
+
+    .today-sum {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .today-row .btn {
+      min-height: 44px;
+      padding: 10px 20px;
+    }
+
+    .linkish {
+      border: 0;
+      background: none;
+      padding: 4px 0;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Settings: the one place for targets, categories, fields, options and access */
+    #settings {
+      scroll-margin-top: 76px;
+      /* clear the sticky header */
+    }
+
+    .set-block {
+      border-top: 1px solid var(--line);
+      margin-top: 16px;
+      padding-top: 14px;
+    }
+
+    .set-block:first-of-type {
+      border-top: 0;
+      margin-top: 8px;
+      padding-top: 0;
+    }
+
+    .set-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .set-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .set-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .set-row.off .set-name,
+    .set-row.off .set-meta {
+      opacity: 0.6;
+    }
+
+    .set-name {
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    .set-name i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--c);
+      flex: none;
+    }
+
+    .set-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .set-act {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      display: flex;
+      gap: 6px;
+    }
+
+    .set-act .btn {
+      min-height: 36px;
+      padding: 5px 13px;
+      font-size: 13px;
+    }
+
+    .set-act .btn.rm {
+      color: var(--bad);
+    }
+
+    .set-sub {
+      margin: 14px 0 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .set-row .chips {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+    }
+
+    .set-row .chip {
+      min-height: 32px;
+      padding: 4px 11px;
+      font-size: 13px;
+    }
+
+    .set-row .chip.opt {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 0 0 11px;
+    }
+
+    .chip.opt button {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      min-width: 36px;
+      min-height: 34px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chip.opt button:hover {
+      color: var(--bad);
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top">
+    <div class="brand"><span class="dot"></span>Tracker</div>
+    <div id="auth"></div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+  <main id="app"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="daySheet" class="sheet" aria-label="Day details"></dialog>
+  <dialog id="modal"></dialog>
+
+  <script src="logic.js"></script>
+  <script>
+    "use strict";
+
+    /* ===== Configure ======================================================
+     * The only value to set in this file. API_URL is the Apps Script Web app URL (ends in /exec).
+     * Empty = demo mode: data stays in this browser. Add ?mock to force it.
+     * The OAuth client ID and allowed emails live in the Sheet's Settings tab (B2, B3).
+     */
+    const API_URL = "https://script.google.com/macros/s/AKfycbzh_rEZdlClhkBzrqJCM55Y0G8e-YxhJtNRxPqcJiLj19j5Ef5XjtsaoZ1WWWWW_lEpTA/exec";
+
+    const L = TrackLogic;
+    const CAT = L.COL_CAT;
+    const qs = new URLSearchParams(location.search);
+    const MOCK = !API_URL || qs.has("mock");
+    const $ = (sel, el = document) => el.querySelector(sel);
+    const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const TYPE_CLASS = { "WFO": "wfo", "WFH": "wfh", "WFO Credit": "credit", "Holiday": "holiday", "Leave": "leave", "Weekend": "weekend", "Other": "other" };
+    const TYPE_ABBR = { "WFO": "WFO", "WFH": "WFH", "WFO Credit": "CR", "Holiday": "HOL", "Leave": "LV", "Weekend": "WE" };
+
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+    function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { } }
+
+    /** Today in IST from this device's clock. Demo mode accepts ?today=YYYY-MM-DD to try a month change. */
+    function todayIST() {
+      const t = qs.get("today");
+      if (MOCK && t && L.isISO(t)) return t;
+      return L.istToday(Date.now());
+    }
+
+    const S = {
+      mode: "loading",       // loading | public | owner
+      today: todayIST(),
+      config: null,
+      months: {},            // key -> month model
+      summaries: {},         // key -> summary saved by the server (frozen for past months)
+      monthKeys: [],         // newest first
+      viewKey: null,
+      sheetDate: null,       // the day open in the day sheet, if any
+      pubMonth: null,        // signed out: this month's office days against the target
+      signInNote: "",        // why the sign-in button isn't there, if it isn't
+      pending: 0,
+      edits: 0,              // counts every change made here, so a refresh never overwrites one
+      loadedAt: 0,
+      allowedEmails: [],
+      settingsOpen: false
+    };
+    const curKey = () => L.monthKeyOfDate(S.today);
+
+    /* ===== Formatting ===================================================== */
+    function fmtDay(iso) {
+      const p = L.parseISO(iso);
+      return `${L.DOW[L.weekday(iso)]}, ${p.d} ${L.MONTHS[p.m - 1]}`;
+    }
+    const pct = (x) => Math.round((x || 0) * 100) + "%";
+    const plural = (n, w, ws) => `${n} ${n === 1 ? w : (ws || w + "s")}`;
+    const hrs = (x) => (Math.round(x * 10) / 10).toString();
+    function shiftDay(iso, n) {
+      const p = L.parseISO(iso);
+      const d = new Date(Date.UTC(p.y, p.m - 1, p.d + n));
+      return L.isoOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+    }
+    function catType(name) { const c = name && S.config && L.findCategory(S.config, name); return c ? c.type : "Unknown"; }
+    const HOUR_COLOR = { sleep: "var(--h-sleep)", office: "var(--h-office)", deep: "var(--h-deep)", family: "var(--h-family)", health: "var(--h-health)", unidentified: "var(--line)" };
+    const bucketName = (k) => (L.HOURS.find((x) => x[0] === k) || [k, k])[1];
+    function typeClass(t) { return "t-" + (TYPE_CLASS[t] || "unknown"); }
+
+    let toastTimer;
+    function toast(msg, ms = 3200) {
+      const el = $("#toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), ms);
+    }
+    function showBanner(html, kind) {
+      const b = $("#banner");
+      b.className = "banner " + (kind || "");
+      b.innerHTML = html;
+      b.hidden = false;
+    }
+    function hideBanner() { $("#banner").hidden = true; }
+
+    /* ===== Auth (Google Identity Services) ================================ */
+    const AUTH_KEY = "track:auth";
+    const Auth = {
+      token: null, exp: 0, email: null,
+      load() {
+        try {
+          const a = JSON.parse(lsGet(AUTH_KEY) || "null");
+          if (a && a.exp > Date.now() + 60000) { Object.assign(this, a); return true; }
+        } catch (e) { }
+        return false;
+      },
+      store(cred, payload) {
+        this.token = cred;
+        this.exp = payload.exp * 1000;
+        this.email = String(payload.email || "").toLowerCase();
+        lsSet(AUTH_KEY, JSON.stringify({ token: this.token, exp: this.exp, email: this.email }));
+        lsSet("track:signedin", "1");
+      },
+      clear() {
+        this.token = null; this.exp = 0; this.email = null;
+        lsDel(AUTH_KEY); lsDel("track:signedin");
+      },
+      getToken() {
+        if (MOCK) return "mock";
+        if (this.token && this.exp > Date.now() + 30000) return this.token;
+        const e = new Error("Your sign-in expired. Sign in again to keep saving.");
+        e.auth = true;
+        throw e;
+      }
+    };
+
+    function decodeJwt(t) {
+      const b = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const s = atob(b + "===".slice((b.length + 3) % 4));
+      return JSON.parse(decodeURIComponent(s.split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+    }
+
+    function gisReady() { return !MOCK && window.google && google.accounts && google.accounts.id; }
+
+    /** The client ID comes from the Sheet through the API; the last one is remembered for a faster start. */
+    let clientId = "";
+    let gisScript = null;
+    function useClientId(id) {
+      if (MOCK || !id || id === clientId) return;
+      clientId = id;
+      lsSet("track:cid", id);
+      if (!gisScript) {
+        gisScript = document.createElement("script");
+        gisScript.src = "https://accounts.google.com/gsi/client";
+        gisScript.async = true;
+        gisScript.onload = startGis;
+        document.head.appendChild(gisScript);
+      } else if (gisReady()) startGis();
+    }
+    function startGis() {
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: onCredential,
+        auto_select: true,
+        cancel_on_tap_outside: true,
+        use_fedcm_for_prompt: true
+      });
+      renderSignIn();
+      if (S.mode !== "owner" && !Auth.token && lsGet("track:signedin")) google.accounts.id.prompt();
+    }
+
+    function renderGisButton(el) {
+      if (el && gisReady()) google.accounts.id.renderButton(el, { theme: "outline", size: "medium", shape: "pill", text: "signin" });
+    }
+
+    function onCredential(resp) {
+      let p;
+      try { p = decodeJwt(resp.credential); } catch (e) { toast("Sign-in failed. Try again."); return; }
+      const switched = S.mode === "owner" && Auth.email && String(p.email || "").toLowerCase() !== Auth.email;
+      Auth.store(resp.credential, p);
+      hideBanner();
+      if (S.mode !== "owner" || switched) enterOwner(); // the server decides who is allowed
+    }
+
+    function sessionExpired() {
+      showBanner(`<span>Your Google sign-in expired. Sign in again to keep saving.</span><div id="gsiBanner"></div>`, "warn");
+      renderGisButton($("#gsiBanner"));
+      if (gisReady()) google.accounts.id.prompt();
+    }
+
+    function signOut() {
+      Auth.clear();
+      if (gisReady()) google.accounts.id.disableAutoSelect();
+      lsDel("track:mock:signedin");
+      S.months = {}; S.summaries = {}; S.monthKeys = []; S.config = null;
+      loadPublic();
+    }
+
+    /* ===== API ============================================================ */
+    const Remote = {
+      async pub() {
+        const r = await fetch(API_URL + "?action=public", { cache: "no-store" });
+        return r.json();
+      },
+      async call(action, payload) {
+        const token = Auth.getToken();
+        const r = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // simple request: no CORS preflight
+          body: JSON.stringify(Object.assign({ action, token }, payload || {}))
+        });
+        const j = await r.json();
+        if (!j.ok) { const e = new Error(j.error || "Request failed"); e.auth = !!j.auth; throw e; }
+        return j;
+      }
+    };
+
+    /* Demo backend: same actions and the same rules as the Apps Script, kept in localStorage. */
+    const Mock = (() => {
+      const KEY = "track:mock:v1";
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      let db = load();
+
+      function load() {
+        try { const d = JSON.parse(lsGet(KEY) || "null"); if (d && d.config) return d; } catch (e) { }
+        return seed();
+      }
+      function persist() { lsSet(KEY, JSON.stringify(db)); }
+      function blankMonth(config, y, m) {
+        const fields = config.fields.filter((f) => f.active);
+        const rows = [];
+        for (let d = 1; d <= L.daysInMonth(y, m); d++) rows.push({ date: L.isoOf(y, m, d), values: {} });
+        return {
+          key: L.monthKey(y, m), year: y, month: m,
+          columns: [{ name: CAT, type: "category" }].concat(fields.map((f) => ({ name: f.name, type: f.type }))),
+          rows
+        };
+      }
+      function seed() {
+        const config = {
+          settings: Object.assign({}, L.DEFAULT_SETTINGS),
+          categories: L.DEFAULT_CATEGORIES.map((c) => Object.assign({ active: true }, c)),
+          fields: L.DEFAULT_FIELDS.map((f) => Object.assign({}, f, { options: f.options.slice(), active: true }))
+        };
+        const d = { config, months: {} };
+        // Last month gets sample data, so history and the frozen view have something to show.
+        const t = L.parseISO(todayIST());
+        let py = t.y, pm = t.m - 1;
+        if (pm < 1) { pm = 12; py--; }
+        const mo = blankMonth(config, py, pm);
+        let x = 7;
+        const rnd = () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+        mo.rows.forEach((r) => {
+          const wd = L.isWeekday(r.date);
+          const q = rnd();
+          r.values[CAT] = !wd ? "Weekend (Sat / Sun)" : q < 0.45 ? "WFO" : q < 0.88 ? "WFH" : q < 0.95 ? "WFO Credit" : "Leave";
+          [["The GYM & Exercise", 0.4], ["Deep Work / Career", 0.6], ["Family / Free Time", 0.6]].forEach(([f, p]) => { if (rnd() < p) r.values[f] = true; });
+          if (rnd() < 0.25) r.values["Content Creation"] = "Medium Draft";
+          if (rnd() < 0.5) r.values["Technical Topics"] = ["DSA", "LLD", "HLD"][Math.floor(rnd() * 3)];
+        });
+        d.months[mo.key] = mo;
+        return d;
+      }
+      function ensureCurrent() {
+        const t = L.parseISO(todayIST());
+        const k = L.monthKey(t.y, t.m);
+        if (!db.months[k]) { db.months[k] = blankMonth(db.config, t.y, t.m); persist(); }
+        return db.months[k];
+      }
+      /** Like the Summary tab: an ended month is stored once and never recomputed. */
+      function sums() {
+        const now = L.keyIndex(L.monthKeyOfDate(todayIST()));
+        const stored = {};
+        Object.entries(db.stored || {}).forEach(([k, s]) => { if (L.keyIndex(k) < now) stored[k] = s; });
+        const all = L.computeAll(Object.values(db.months), db.config, todayIST(), stored);
+        all.forEach((s) => { if (s.frozen) stored[s.key] = s; });
+        db.stored = stored;
+        persist();
+        return all;
+      }
+      /** Same as syncMonth_ in Code.gs: the current month gains a column for every active field. */
+      function sync() {
+        const cur = ensureCurrent();
+        db.config.fields.forEach((f) => {
+          if (f.active && !cur.columns.some((c) => c.name === f.name)) cur.columns.push({ name: f.name, type: f.type });
+        });
+      }
+      const changed = () => { sync(); persist(); return clone({ ok: true, config: db.config, current: ensureCurrent() }); };
+      const keys = () => Object.keys(db.months).sort((a, b) => L.keyIndex(b) - L.keyIndex(a));
+
+      return {
+        async pub() {
+          await wait(120);
+          ensureCurrent();
+          return clone({ ok: true, month: L.publicMonth(sums().pop()) });
+        },
+        async call(action, p) {
+          await wait(160);
+          p = p || {};
+          const today = todayIST();
+          const err = (m) => { throw new Error(m); };
+          if (/^(add|update|remove|set)/.test(action)) { ensureCurrent(); sums(); }
+          switch (action) {
+            case "bootstrap": {
+              const cur = ensureCurrent();
+              return clone({ ok: true, email: "demo@local", allowedEmails: ["demo@local"], today, config: db.config, current: cur, summaries: sums(), months: keys() });
+            }
+            case "month": {
+              if (!db.months[p.key]) err("No tab for " + p.key + ".");
+              return clone({ ok: true, month: db.months[p.key] });
+            }
+            case "save": {
+              if (!L.isISO(p.date)) err("Bad date.");
+              if (!L.canEdit(p.date, today)) err(p.date > today ? "Only the current month can be marked." : "Past months are frozen (read-only).");
+              const mo = ensureCurrent();
+              const row = mo.rows.find((r) => r.date === p.date);
+              Object.keys(p.set || {}).forEach((col) => {
+                const c = mo.columns.find((x) => x.name === col);
+                if (!c) err(`Unknown column "${col}".`);
+                const clean = L.cleanValue(c.type, p.set[col], db.config, col, row.values[col]);
+                if (!clean.ok) err(clean.error);
+                if (clean.value === false || clean.value === "") delete row.values[col];
+                else row.values[col] = clean.value;
+              });
+              row.audit = { added: row.audit ? row.audit.added : "demo@local", by: "demo@local", at: new Date().toISOString() };
+              persist();
+              return clone({ ok: true, row });
+            }
+            case "addCategory": {
+              db.config.categories.push(L.validateCategory(p.category, db.config));
+              return changed();
+            }
+            case "updateCategory": {
+              const c = L.validateCategory(p.category, db.config, p.name);
+              Object.assign(L.findCategory(db.config, c.name), c);
+              return changed();
+            }
+            case "addOption": {
+              const o = L.validateOption(p.field, p.option, db.config);
+              L.findField(db.config, o.field).options = o.options;
+              return changed();
+            }
+            case "addField":
+            case "updateField": {
+              const edit = action === "updateField";
+              const f = L.validateField(p.field, db.config, edit ? p.name : null);
+              if (edit) Object.assign(L.findField(db.config, f.name), f); else db.config.fields.push(f);
+              return changed();
+            }
+            case "removeOption": {
+              const o = L.validateRemoveOption(p.field, p.option, db.config);
+              L.findField(db.config, o.field).options = o.options;
+              return changed();
+            }
+            case "setActive": {
+              const a = L.validateActive(p.kind, p.name, p.active, db.config);
+              (p.kind === "category" ? L.findCategory : L.findField)(db.config, a.name).active = a.active;
+              return changed();
+            }
+            case "updateSettings": {
+              Object.assign(db.config.settings, L.validateSettings(p.settings));
+              return changed();
+            }
+          }
+          err("Unknown action " + action);
+        }
+      };
+    })();
+
+    const API = MOCK ? Mock : Remote;
+
+    /* ===== Data flow ====================================================== */
+    /** Signed out: the server sends only the client ID and this month's office days against the target. */
+    async function loadPublic() {
+      S.mode = "public";
+      S.signInNote = "";
+      S.loadedAt = Date.now();
+      render();
+      try {
+        const j = await API.pub();
+        if (!j.ok) throw new Error(j.error || "Request failed");
+        if (!MOCK && !j.clientId) S.signInNote = "Sign-in isn't set up yet.";
+        useClientId(j.clientId);
+        S.pubMonth = j.month || null;
+      } catch (e) {
+        if (!clientId) S.signInNote = "Couldn't reach the tracker. Reload to try again.";
+      }
+      if (S.mode !== "public") return; // signed in meanwhile
+      renderSignIn();
+      $("#pubMonth").innerHTML = publicMonthHtml();
+    }
+
+    async function enterOwner() {
+      S.mode = "loading"; render();
+      try {
+        const j = await API.call("bootstrap");
+        S.today = todayIST();
+        if (j.today && j.today !== S.today) toast(`This device's date (${S.today}) differs from IST server date (${j.today}).`, 6000);
+        if (MOCK) Auth.email = j.email;
+        S.months = {};
+        applyBootstrap(j);
+        S.viewKey = j.current.key;
+        S.mode = "owner";
+        render();
+      } catch (e) {
+        if (e.auth) { Auth.clear(); if (gisReady()) google.accounts.id.disableAutoSelect(); }
+        await loadPublic();
+        toast(e.message, 6000);
+      }
+    }
+
+    function applyBootstrap(j) {
+      useClientId(j.clientId);
+      S.config = j.config;
+      S.allowedEmails = j.allowedEmails || [];
+      S.months[j.current.key] = j.current;
+      S.summaries = {};
+      (j.summaries || []).forEach((s) => { S.summaries[s.key] = s; });
+      S.monthKeys = j.months && j.months.length ? j.months : [j.current.key];
+      S.loadedAt = Date.now();
+    }
+
+    /** Back on this device after a while: pick up changes made on another one, or in the Sheet itself. */
+    const busy = () => S.pending || textPending || $("#daySheet").open || $("#modal").open ||
+      (document.activeElement && document.activeElement.closest && document.activeElement.closest("#settings form"));
+    async function refresh() {
+      if (S.mode === "public" && Date.now() - S.loadedAt > 60000) { loadPublic(); return; }
+      if (S.mode !== "owner" || Date.now() - S.loadedAt < 60000 || busy()) return;
+      const edits = S.edits;
+      try {
+        const j = await API.call("bootstrap");
+        if (S.mode !== "owner" || S.edits !== edits || busy() || j.current.key !== curKey()) return;
+        applyBootstrap(j);
+        render();
+      } catch (e) { if (e.auth) sessionExpired(); }
+    }
+
+    /** Every Settings change goes through here, after any day saves still in flight. */
+    async function changeConfig(action, payload) {
+      flushText();
+      await saveChain;
+      S.edits++;
+      const j = await API.call(action, payload);
+      S.config = j.config;
+      if (j.current) S.months[j.current.key] = j.current;
+      render();
+    }
+
+    async function openMonth(key) {
+      if (!key || !S.monthKeys.includes(key)) return;
+      flushText();
+      S.viewKey = key;
+      if (!S.months[key]) {
+        render();
+        try {
+          const j = await API.call("month", { key });
+          S.months[key] = j.month;
+        } catch (e) {
+          toast(e.message);
+          if (e.auth) sessionExpired();
+          S.viewKey = curKey();
+        }
+      }
+      render();
+      window.scrollTo({ top: 0 });
+    }
+
+    /** Current month: computed live here, carrying credits from earlier months of the quarter. Past: the frozen copy. */
+    function summaryFor(key) {
+      const mo = S.months[key];
+      if (key === curKey() && mo) {
+        const q = L.quarterKey(mo.year, mo.month);
+        const before = Object.values(S.summaries)
+          .filter((s) => s.quarter === q && L.keyIndex(s.key) < L.keyIndex(key))
+          .reduce((a, s) => a + (s.creditsCounted || 0), 0);
+        return L.computeMonth(mo, S.config, { today: S.today, creditsBefore: before });
+      }
+      return S.summaries[key] || null;
+    }
+
+    function rowOf(iso) {
+      const mo = S.months[L.monthKeyOfDate(iso)];
+      return mo ? mo.rows.find((r) => r.date === iso) : null;
+    }
+    function valueOf(iso, col) { const r = rowOf(iso); return r ? r.values[col] : undefined; }
+    function put(row, col, v) {
+      if (v === false || v === "" || v == null) delete row.values[col];
+      else row.values[col] = v;
+    }
+
+    let saveChain = Promise.resolve();
+    function saveState(text, cls) {
+      document.querySelectorAll(".save-state").forEach((el) => { el.textContent = text; el.className = "save-state " + (cls || ""); });
+    }
+
+    /** Optimistic: the page updates at once, saves run one after another, a failure rolls back. */
+    function setCell(iso, col, value, opt) {
+      opt = opt || {};
+      const row = rowOf(iso);
+      if (!row) return;
+      if (!L.canEdit(iso, S.today)) { toast("Only the current month can be changed."); return; }
+      const prev = row.values[col];
+      put(row, col, value);
+      if (!opt.silent) render();
+      S.edits++;
+      S.pending++;
+      saveState("Saving…");
+      saveChain = saveChain
+        .then(() => API.call("save", { date: iso, set: { [col]: value } }))
+        .then((j) => {
+          S.pending--;
+          row.audit = j.row.audit;
+          if (S.sheetDate === iso && $("#audit")) $("#audit").textContent = auditText(row);
+          if (!S.pending) saveState("Saved ✓", "ok");
+        })
+        .catch((e) => {
+          S.pending--;
+          put(row, col, prev);
+          render();
+          saveState("Not saved", "bad");
+          toast(e.message, 5000);
+          if (e.auth) sessionExpired();
+        });
+    }
+
+    let textTimer = null, textPending = null;
+    function flushText() {
+      clearTimeout(textTimer);
+      if (!textPending) return;
+      const p = textPending;
+      textPending = null;
+      const val = p.val.trim();
+      if ((valueOf(p.iso, p.col) || "") === val) { saveState(""); return; }
+      setCell(p.iso, p.col, val, { silent: true });
+    }
+
+    /* ===== Rendering ====================================================== */
+    function render() {
+      renderAuth();
+      const app = $("#app");
+      if (S.mode === "loading") { app.innerHTML = `<div class="card loading">Loading…</div>`; return; }
+      app.innerHTML = S.mode === "public" ? publicView() : ownerView();
+      if (S.mode === "public") { $("#daySheet").innerHTML = ""; renderSignIn(); runScene(); }
+      if (S.mode === "owner") renderSheet();
+      else if ($("#daySheet").open) $("#daySheet").close();
+    }
+
+    function renderAuth() {
+      const el = $("#auth");
+      el.innerHTML = S.mode !== "owner" ? ""
+        : `<span class="who" title="${esc(Auth.email)}">${esc(Auth.email)}</span><button class="btn ghost" data-act="signout">Sign out</button>`;
+    }
+
+    /** The sign-in button, inside the signed-out page. Google draws its own once it has loaded. */
+    function renderSignIn() {
+      const el = $("#signin");
+      if (!el) return;
+      if (MOCK) el.innerHTML = `<button class="btn primary" data-act="mocksignin">Sign in (demo)</button>`;
+      else if (gisReady() && clientId) { el.innerHTML = ""; renderGisButton(el); }
+      else el.innerHTML = `<span class="small muted">${esc(S.signInNote || "Loading sign-in…")}</span>`;
+    }
+
+    /* What anyone sees without signing in: this month's office days against the target, then random
+     * moving shapes and a sign-in button. The shapes have no numbers, so nobody takes them for records. */
+    const LINES = ["Where did the week go?", "How much of it was work?", "How much of it was rest?", "What would you change?"];
+    const SCENE = ["--wfo", "--wfh", "--credit", "--holiday", "--leave", "--accent"];
+    const pick = (list) => list[Math.floor(Math.random() * list.length)];
+
+    function publicView() {
+      return `<section class="card pubmonth" id="pubMonth">${publicMonthHtml()}</section>
+      <section class="card landing">
+        <div class="scene" id="scene" aria-hidden="true">
+          <div class="tiles">${"<i></i>".repeat(35)}</div>
+          <div class="flow">${"<i></i>".repeat(5)}</div>
+        </div>
+        <p class="line" id="sceneLine" aria-hidden="true">${LINES[0]}</p>
+        <h1>The rest is private</h1>
+        <p class="muted">Sign in with an approved Google account to see the details. The pattern above is random, not real data.</p>
+        <div id="signin"></div>
+      </section>`;
+    }
+
+    function publicMonthHtml() {
+      const t = L.parseISO(S.today);
+      const m = S.pubMonth;
+      if (!m) return `<h2>${esc(L.monthLabel(t.y, t.m))}</h2><p class="muted small" style="margin:0">${S.signInNote ? "Not available right now." : "Loading…"}</p>`;
+      const toGo = Math.max(0, m.required - m.attended);
+      return `<h2>${esc(m.label)} <span class="aside">so far</span></h2>
+        <div class="att-top"><div><div class="big">${m.attended}<span> / ${m.required}</span></div><div class="big-sub">office days vs target</div></div>
+          <span class="status ${toGo ? "warn" : "good"}">${toGo ? `${toGo} to go` : "Target met"}</span></div>
+        <div class="meter" role="img" aria-label="${m.attended} of ${m.required} days"><i style="width:${m.required ? Math.min(100, m.attended / m.required * 100) : 100}%"></i></div>
+        <p class="formula">Target: ${m.perWeek} days a week · ${plural(m.left, "working day")} left this month</p>`;
+    }
+
+    let sceneTimer = null, sceneStep = 0;
+    function runScene() {
+      clearInterval(sceneTimer);
+      const tiles = [...document.querySelectorAll("#scene .tiles i")];
+      const flow = [...document.querySelectorAll("#scene .flow i")];
+      const tint = (el) => {
+        const on = Math.random() < 0.7;
+        el.style.background = on ? `var(${pick(SCENE)})` : "";
+        el.style.opacity = on ? 0.35 + Math.random() * 0.65 : 1;
+      };
+      const pour = () => flow.forEach((el) => { el.style.flexGrow = 1 + Math.random() * 6; });
+      tiles.forEach(tint);
+      flow.forEach((el, i) => { el.style.background = `var(${SCENE[i]})`; });
+      pour();
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // a still pattern instead
+      sceneTimer = setInterval(() => {
+        if (S.mode !== "public") { clearInterval(sceneTimer); return; }
+        if (document.hidden) return;
+        for (let i = 0; i < 5; i++) tint(pick(tiles));
+        if (++sceneStep % 3 === 0) pour();
+        if (sceneStep % 5 === 0) {
+          const line = $("#sceneLine");
+          line.style.opacity = 0;
+          setTimeout(() => { line.textContent = LINES[(sceneStep / 5) % LINES.length | 0]; line.style.opacity = 1; }, 350);
+        }
+      }, 800);
+    }
+
+    function ownerView() {
+      const key = S.viewKey;
+      const mo = S.months[key];
+      if (!mo) return `<div class="card loading">Loading ${esc(key)}…</div>`;
+      const s = summaryFor(key);
+      const isCur = key === curKey();
+      let h = monthBar(key, isCur);
+      if (isCur) h += todayCard(mo);
+      if (s) h += attendanceCard(s, true) + calendarCard(mo, s) + hoursCard(s) + habitsCard(s);
+      h += overallCard();
+      h += historyCard(S.monthKeys.map(summaryFor).filter(Boolean));
+      h += settingsCard();
+      return h;
+    }
+
+    function monthBar(key, isCur) {
+      const i = S.monthKeys.indexOf(key);
+      const older = S.monthKeys[i + 1], newer = S.monthKeys[i - 1];
+      const p = L.parseMonthKey(key);
+      return `<nav class="monthbar">
+        <button class="icon" data-act="month" data-key="${esc(older || "")}" ${older ? "" : "disabled"} aria-label="Previous month">‹</button>
+        <div class="mid"><h1>${esc(L.monthLabel(p.y, p.m))}</h1>
+          <span class="tag ${isCur ? "live" : "lock"}">${isCur ? "Current month" : "Frozen · read-only"}</span></div>
+        <button class="icon" data-act="month" data-key="${esc(newer || "")}" ${newer ? "" : "disabled"} aria-label="Next month">›</button>
+      </nav>`;
+    }
+
+    /** A month's columns, minus fields removed in Settings. Past months, and days with a value, keep them. */
+    function shownColumns(mo, values) {
+      if (mo.key !== curKey()) return mo.columns;
+      return mo.columns.filter((c) => { const f = L.findField(S.config, c.name); return !f || f.active || (values && values[c.name]); });
+    }
+
+    /** The marking controls for one day. Adding or changing what's listed here happens in Settings. */
+    function dayFields(mo, iso, editable) {
+      const row = mo.rows.find((r) => r.date === iso) || { values: {} };
+      const v = row.values;
+      const columns = shownColumns(mo, v);
+      const dis = editable ? "" : "disabled";
+
+      const selCat = v[CAT] || "";
+      const weekendDay = !L.isWeekday(iso);
+      const cats = editable
+        ? S.config.categories.filter((c) => c.active || c.name === selCat)
+        : S.config.categories.filter((c) => c.name === selCat);
+      let catHtml = cats.map((c) => {
+        const cls = ["chip", "typed", typeClass(c.type), selCat === c.name ? "on" : "", !selCat && weekendDay && c.type === "Weekend" ? "suggest" : ""].join(" ");
+        return `<button class="${cls}" data-act="cat" data-val="${esc(c.name)}" aria-pressed="${selCat === c.name}" ${dis}>${esc(c.name)}</button>`;
+      }).join("");
+      if (!editable && selCat && !cats.length) catHtml = `<span class="chip typed t-unknown on">${esc(selCat)}</span>`;
+      if (!editable && !selCat) catHtml = `<span class="muted small">Not marked</span>`;
+
+      let body = `<div class="fld"><div class="fld-h">Day category</div><div class="chips">${catHtml}</div></div>`;
+
+      const ticks = columns.filter((c) => c.type === "tick");
+      if (ticks.length) {
+        body += `<div class="fld"><div class="fld-h">${iso === S.today ? "Done today" : iso > S.today ? "Planned" : "Done"}</div><div class="ticks">` + ticks.map((c) => {
+          const on = v[c.name] === true;
+          return `<button class="tick ${on ? "on" : ""}" data-act="tick" data-col="${esc(c.name)}" aria-pressed="${on}" ${dis}><span class="box">${on ? "✓" : ""}</span>${esc(c.name)}</button>`;
+        }).join("") + `</div></div>`;
+      }
+
+      columns.filter((c) => c.type === "multi").forEach((c) => {
+        const f = L.findField(S.config, c.name);
+        const sel = L.splitList(v[c.name]);
+        const opts = editable ? (f ? f.options : []).concat(sel.filter((o) => !(f && f.options.includes(o)))) : sel;
+        let chips = opts.map((o) => {
+          const on = sel.includes(o);
+          return `<button class="chip ${on ? "on" : ""}" data-act="multi" data-col="${esc(c.name)}" data-val="${esc(o)}" aria-pressed="${on}" ${dis}>${esc(o)}</button>`;
+        }).join("");
+        if (!opts.length) chips = `<span class="muted small">—</span>`;
+        body += `<div class="fld"><div class="fld-h">${esc(c.name)}</div><div class="chips">${chips}</div></div>`;
+      });
+
+      columns.filter((c) => c.type === "text").forEach((c) => {
+        body += `<div class="fld"><div class="fld-h">${esc(c.name)}</div>` + (editable
+          ? `<textarea data-act="text" data-col="${esc(c.name)}" rows="2" placeholder="Anything worth remembering about the day">${esc(v[c.name] || "")}</textarea>`
+          : `<p class="note">${v[c.name] ? esc(v[c.name]) : `<span class="muted small">—</span>`}</p>`) + `</div>`;
+      });
+
+      return body;
+    }
+
+    /** Today at a glance, with one button that opens the same modal as tapping the date. */
+    function todayCard(mo) {
+      const iso = S.today;
+      const row = rowOf(iso) || { values: {} };
+      const v = row.values;
+      const ticks = shownColumns(mo).filter((c) => c.type === "tick");
+      const done = ticks.filter((c) => v[c.name] === true).length;
+      const bits = [];
+      if (v[CAT]) bits.push(`<span class="chip typed ${typeClass(catType(v[CAT]))} on mini">${esc(v[CAT])}</span>`);
+      if (L.isLogged(row) && ticks.length) bits.push(`<span class="small muted">${done} of ${ticks.length} ticked</span>`);
+      return `<section class="card" id="todayCard"><div class="today-row">
+        <div><div class="date">${esc(fmtDay(iso))}<span class="tag today">Today</span></div>
+          <div class="today-sum">${bits.join("") || `<span class="small muted">Not marked yet</span>`}</div></div>
+        <button class="btn ${v[CAT] ? "" : "primary"}" data-act="day" data-d="${iso}">${L.isLogged(row) ? "Edit today" : "Mark today"}</button>
+      </div></section>`;
+    }
+
+    /** Any calendar date, in a modal: bottom sheet on phones, centred dialog on tablet and desktop. */
+    function sheetHtml(mo, iso) {
+      const isCur = mo.key === curKey();
+      const editable = isCur && L.canEdit(iso, S.today);
+      const first = L.isoOf(mo.year, mo.month, 1);
+      const last = L.isoOf(mo.year, mo.month, L.daysInMonth(mo.year, mo.month));
+      const prev = iso > first ? shiftDay(iso, -1) : null;
+      const next = iso < last ? shiftDay(iso, 1) : null;
+      const badge = iso === S.today ? `<span class="tag today">Today</span>` : iso > S.today ? `<span class="tag">Upcoming</span>` : !isCur ? `<span class="tag lock">Frozen</span>` : "";
+      const cat = (rowOf(iso) || { values: {} }).values[CAT];
+      const sub = cat ? `<span class="chip typed ${typeClass(catType(cat))} on mini">${esc(cat)}</span>` : `<span class="small muted">Not marked yet</span>`;
+      return `<div class="sheet-in" data-date="${iso}">
+        <div class="grip" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <button class="icon" data-act="sheetday" data-d="${prev || ""}" ${prev ? "" : "disabled"} aria-label="Previous day">‹</button>
+          <div class="mid"><div class="date">${esc(fmtDay(iso))}${badge}</div><div class="sub">${sub}</div></div>
+          <button class="icon" data-act="sheetday" data-d="${next || ""}" ${next ? "" : "disabled"} aria-label="Next day">›</button>
+          <button class="icon close" data-act="closesheet" aria-label="Close">✕</button>
+        </div>
+        <div class="sheet-body">${iso > S.today ? `<p class="hint" style="margin:0 0 14px">A holiday or leave lowers the target now. Anything else is a plan, and counts once the day arrives.</p>` : ""}${dayFields(mo, iso, editable)}${isCur ? dayHoursLine(iso) : ""}<p class="dayhours" id="audit">${esc(auditText(rowOf(iso)))}</p></div>
+        <div class="dayfoot sheet-foot">${editable
+          ? `<span class="small muted">Every tap saves. <button class="linkish" data-act="opensettings">Edit these lists</button></span>`
+          : `<span class="small muted">Past months are frozen.</span>`}<span class="save-state"></span></div>
+      </div>`;
+    }
+
+    function renderSheet() {
+      const dlg = $("#daySheet");
+      if (!dlg.open || !S.sheetDate) return;
+      const mo = S.months[L.monthKeyOfDate(S.sheetDate)];
+      if (!mo) { dlg.close(); return; }
+      const body = dlg.querySelector(".sheet-body");
+      const top = body ? body.scrollTop : 0;
+      dlg.innerHTML = sheetHtml(mo, S.sheetDate);
+      const nb = dlg.querySelector(".sheet-body");
+      if (nb) nb.scrollTop = top;
+    }
+
+    function openDaySheet(iso) {
+      flushText();
+      S.sheetDate = iso;
+      const dlg = $("#daySheet");
+      dlg.innerHTML = sheetHtml(S.months[L.monthKeyOfDate(iso)], iso);
+      if (!dlg.open) dlg.showModal();
+      document.body.classList.add("noscroll");
+      dlg.querySelector(".close").focus();
+      render();
+    }
+
+    function attendanceCard(s, owner) {
+      const live = !s.frozen;
+      let status, cls;
+      if (s.shortfall === 0) { status = s.surplus ? `Target met · +${s.surplus}` : "Target met"; cls = "good"; }
+      else if (!live) { status = `Missed by ${s.shortfall}`; cls = "bad"; }
+      else if (!s.reachable) { status = `Short by ${s.shortfall} · out of reach`; cls = "bad"; }
+      else { status = `Short by ${s.shortfall}`; cls = "warn"; }
+
+      const reqW = s.required ? Math.min(100, (s.wfo / s.required) * 100) : 100;
+      const credW = s.required ? Math.min(100 - reqW, (s.creditsCounted / s.required) * 100) : 0;
+      const creditsLeft = Math.max(0, s.creditLimit - s.creditsUsedQuarter);
+
+      let call = "";
+      if (live && s.shortfall > 0) {
+        call = s.reachable
+          ? `<div class="callout warn">Go in on <b>${plural(s.shortfall, "more day")}</b> of the <b>${plural(s.remainingWorkingDays, "working day")}</b> left this month${creditsLeft ? `, or use WFO Credits (${creditsLeft} left in ${esc(s.quarter)})` : ""}.</div>`
+          : `<div class="callout bad">Only ${plural(s.remainingWorkingDays, "working day")} left: the target can't be met this month${creditsLeft ? ` without WFO Credits (${creditsLeft} left in ${esc(s.quarter)})` : ""}.</div>`;
+      } else if (live && s.shortfall === 0 && s.required) {
+        call = `<div class="callout good">This month's target is covered.</div>`;
+      }
+      if (live && s.planned) call += `<div class="callout">${plural(s.planned, "upcoming office day")} planned${s.shortfall && s.reachable ? (s.planned >= s.shortfall ? ", which covers the target if you keep to it" : `, so ${plural(s.shortfall - s.planned, "more day")} still to plan`) : ""}.</div>`;
+      if (owner && s.creditsOver) call += `<div class="callout bad">${plural(s.creditsOver, "WFO Credit day")} over the ${s.creditLimit}-per-quarter limit, so counted as WFH.</div>`;
+      if (owner && live && s.unmarkedPast) call += `<div class="callout">${plural(s.unmarkedPast, "earlier day")} this month ${s.unmarkedPast === 1 ? "isn't" : "aren't"} marked yet. Tap a date on the calendar to fill it in.</div>`;
+
+      return `<section class="card">
+        <h2>WFO attendance <span class="aside">${esc(s.label)}</span></h2>
+        <div class="att-top">
+          <div><div class="big">${s.attended}<span> / ${s.required}</span></div><div class="big-sub">${s.creditsCounted ? `${s.wfo} WFO + ${s.creditsCounted} WFO Credit${s.creditsCounted === 1 ? "" : "s"}, against ${s.required} required` : "office days vs required"}</div></div>
+          <span class="status ${cls}">${status}</span>
+        </div>
+        <div class="meter" role="img" aria-label="${s.attended} of ${s.required} days"><i style="width:${reqW}%"></i><i class="credit" style="left:${reqW}%;width:${credW}%"></i></div>
+        <dl class="facts">
+          <div><dt>WFO days</dt><dd>${s.wfo}</dd></div>
+          <div><dt>WFO Credits used</dt><dd>${s.creditsCounted} <small>${esc(s.quarter)}: ${s.creditsUsedQuarter}/${s.creditLimit}</small></dd></div>
+          <div><dt>WFO rate</dt><dd>${pct(s.wfoPct)} <small>of working days</small></dd></div>
+          <div><dt>Working days</dt><dd>${s.workingDays}${s.offDays ? ` <small>${s.weekdays} − ${s.offDays} off</small>` : ""}</dd></div>
+          <div><dt>${live ? "Working days left" : "Days logged"}</dt><dd>${live ? s.remainingWorkingDays : s.daysLogged}</dd></div>
+          <div><dt>Target</dt><dd>${s.perWeek}<small> days / week</small></dd></div>
+        </dl>
+        ${call}
+        <p class="formula">Required = ⌈${s.workingDays} working days × ${s.perWeek} ÷ 5⌉ = ${s.required}. Holidays and leave on weekdays lower it, including upcoming ones you've marked; WFO Credits count as office days, up to ${s.creditLimit} per quarter.</p>
+      </section>`;
+    }
+
+    function calendarCard(mo, s) {
+      const n = L.daysInMonth(mo.year, mo.month);
+      const first = L.isoOf(mo.year, mo.month, 1);
+      const offset = (L.weekday(first) + 6) % 7;
+      const ticks = shownColumns(mo).filter((c) => c.type === "tick");
+      let cells = ["M", "T", "W", "T", "F", "S", "S"].map((d) => `<div class="cal-dow">${d}</div>`).join("");
+      for (let i = 0; i < offset; i++) cells += `<div class="cal blank"></div>`;
+      for (let d = 1; d <= n; d++) {
+        const iso = L.isoOf(mo.year, mo.month, d);
+        const row = mo.rows.find((r) => r.date === iso) || { values: {} };
+        const cat = row.values[CAT];
+        const t = cat ? catType(cat) : null;
+        const logged = L.isLogged(row);
+        const future = iso > S.today;
+        const missed = !logged && !future && L.isWeekday(iso) && iso < S.today;
+        const done = ticks.filter((c) => row.values[c.name] === true).length;
+        const cls = ["cal", t ? typeClass(t) : "", iso === S.today ? "today" : "", iso === S.sheetDate ? "sel" : "", future ? (cat ? "future planned" : "future") : "", missed ? "missed" : ""].join(" ");
+        const label = t === "Other" ? esc(cat.slice(0, 3).toUpperCase()) : t ? (TYPE_ABBR[t] || "?") : missed ? "—" : "";
+        const title = `${fmtDay(iso)}${cat ? ": " + cat + (future ? " (planned)" : "") : ""}`;
+        cells += `<button class="${cls}" data-act="day" data-d="${iso}" title="${esc(title)}" aria-label="${esc(title)}">
+          <b>${d}</b><small>${label}</small>${ticks.length && logged ? `<i class="pips" style="--p:${done / ticks.length}"></i>` : ""}</button>`;
+      }
+      const legend = L.TYPES.filter((t) => t !== "Other" || s.byType.Other).map((t) => `<span class="${typeClass(t)}"><i></i>${t === "WFO Credit" ? "Credit (CR)" : t}${s.byType[t] ? ` <b class="num">${s.byType[t]}</b>` : ""}</span>`).join("");
+      const elapsed = mo.key === curKey() ? L.parseISO(S.today).d : n;
+      return `<section class="card">
+        <h2>Calendar <span class="aside">${s.daysLogged}/${elapsed} days marked · tap any date</span></h2>
+        <div class="cal-grid">${cells}</div>
+        <div class="legend">${legend}<span><i style="background:var(--good)"></i>bar = ticks done</span></div>
+      </section>`;
+    }
+
+    function stackBar(h) {
+      const total = L.HOURS.reduce((n, [k]) => n + (h[k] || 0), 0) || 1;
+      return `<div class="stack" role="img" aria-label="Hours breakdown">` + L.HOURS.filter(([k]) => k !== "unidentified")
+        .map(([k]) => `<i style="width:${(h[k] || 0) / total * 100}%;background:${HOUR_COLOR[k]}"></i>`).join("") + `</div>`;
+    }
+
+    function hoursCard(s) {
+      if (!s.daysLogged) return "";
+      const h = s.hours;
+      const rows = L.HOURS.map(([k, label]) =>
+        `<div class="hrow"><span class="sw" style="background:${HOUR_COLOR[k]}"></span><span>${esc(label)}</span><span class="num">${hrs(h[k] || 0)} h</span><span class="avg">${hrs((h[k] || 0) / s.daysLogged)} h/day</span></div>`).join("");
+      return `<section class="card">
+        <h2>Hours <span class="aside">${plural(s.daysLogged, "day")} logged · ${24 * s.daysLogged} h</span></h2>
+        ${stackBar(h)}<div class="hrows">${rows}</div>
+        <p class="formula">Estimated from each day's category and ticks. Unaccounted is the rest: meals, commute, chores.</p>
+      </section>`;
+    }
+
+    /** Who saved this day and when, from the record's audit columns. */
+    function auditText(row) {
+      const a = row && row.audit;
+      if (!a) return "";
+      const at = a.at ? new Date(a.at).toLocaleString("en-GB", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      return `Last edited by ${a.by}${at ? " · " + at : ""}${a.added && a.added !== a.by ? ` · added by ${a.added}` : ""}`;
+    }
+
+    /** In the day window: where this day's 24 hours go, updated with every tap. */
+    function dayHoursLine(iso) {
+      const row = rowOf(iso);
+      if (!row || !L.isLogged(row)) return "";
+      const h = L.dayHours(row.values, S.config);
+      return `<div class="fld"><div class="fld-h">This day, roughly</div>${stackBar(h)}
+        <p class="dayhours">${L.HOURS.filter(([k]) => h[k]).map(([k, label]) => `${hrs(h[k])} h ${esc(label.toLowerCase())}`).join(" · ")}</p></div>`;
+    }
+
+    /** Averages over every marked day in every month, and what stands out in them. */
+    function overallCard() {
+      const sums = S.monthKeys.map(summaryFor).filter(Boolean);
+      const o = L.overall(sums);
+      if (!o.days) return "";
+      const span = o.months.length > 1 ? `${o.months[0]} – ${o.months[o.months.length - 1]}` : o.months[0];
+      const per = (part, k) => part.days ? hrs(part.hours[k] / part.days) : "–";
+      const rows = L.HOURS.map(([k, label]) => `<tr><td><span class="lab"><span class="sw" style="background:${HOUR_COLOR[k]}"></span>${esc(label)}</span></td>
+        <td class="num"><b>${per(o, k)}</b></td><td class="num">${per(o.work, k)}</td><td class="num">${per(o.off, k)}</td></tr>`).join("");
+      const tips = L.insights(sums, S.config);
+      const types = L.TYPES.filter((t) => o.byType[t]).map((t) => `<span class="count">${esc(t)} <b>${o.byType[t]}</b></span>`).join("");
+      let h = `<section class="card" id="overall"><h2>Overall averages <span class="aside">${plural(o.days, "day")} · ${esc(span)}</span></h2>
+        ${stackBar(o.hours)}
+        <table class="avgs"><thead><tr><th>Hours a day</th><th>All days</th><th>Workdays</th><th>Days off</th></tr></thead><tbody>${rows}</tbody></table>
+        <p class="sub-h">What stands out</p>
+        ${tips.length ? `<ul class="tips">${tips.map((t) => `<li class="${t.tone}">${esc(t.text)}</li>`).join("")}</ul>`
+          : `<p class="small muted">${o.days < 7 ? "Shows up once 7 days are marked." : "Nothing unusual so far."}</p>`}
+        <p class="sub-h">Kinds of day</p><div class="counts">${types || `<span class="muted small">No categories marked yet</span>`}</div>`;
+      if (o.habits.length) h += `<p class="sub-h">Habits, days a week</p><div class="bars">` + o.habits.map((hb) =>
+        `<div><div class="bar-h"><span>${esc(hb.name)}</span><span class="num">${hrs(hb.pct * 7)} / week · ${pct(hb.pct)}</span></div><div class="bar"><i style="width:${hb.pct * 100}%"></i></div></div>`).join("") + `</div>`;
+      o.multis.forEach((m) => {
+        h += `<p class="sub-h">${esc(m.name)} · ${plural(m.days, "day")}</p><div class="counts">${m.options.map((x) => `<span class="count">${esc(x.option)} <b>${x.days}</b></span>`).join("") || `<span class="muted small">Nothing yet</span>`}</div>`;
+      });
+      const notes = [];
+      if (o.endedMonths) notes.push(`WFO target met in ${o.metMonths} of ${plural(o.endedMonths, "finished month")}.`);
+      if (o.unmarked) notes.push(`${plural(o.unmarked, "past day")} not marked and left out of these averages.`);
+      return h + (notes.length ? `<p class="formula">${notes.join(" ")}</p>` : "") + `</section>`;
+    }
+
+    function habitsCard(s) {
+      if (!s.daysLogged || (!s.habits.length && !s.multis.length)) return "";
+      let h = `<section class="card"><h2>Habits <span class="aside">of ${plural(s.daysLogged, "logged day")}</span></h2><div class="bars">`;
+      h += s.habits.map((hb) => `<div><div class="bar-h"><span>${esc(hb.name)}</span><span class="num">${hb.done}/${hb.of} · ${pct(hb.pct)}</span></div><div class="bar"><i style="width:${hb.pct * 100}%"></i></div></div>`).join("");
+      h += `</div>`;
+      s.multis.forEach((m) => {
+        h += `<p class="sub-h">${esc(m.name)} · ${plural(m.days, "day")}</p><div class="counts">` +
+          (m.options.length ? m.options.map((o) => `<span class="count">${esc(o.option)} <b>${o.days}</b></span>`).join("") : `<span class="muted small">Nothing yet</span>`) + `</div>`;
+      });
+      return h + `</section>`;
+    }
+
+    function historyCard(list) {
+      if (!list.length) return "";
+      const rows = list.slice().sort((a, b) => L.keyIndex(b.key) - L.keyIndex(a.key)).map((s) => {
+        const pill = s.shortfall === 0 ? `<span class="pill good">Met${s.surplus ? " +" + s.surplus : ""}</span>`
+          : s.frozen ? `<span class="pill bad">−${s.shortfall}</span>` : `<span class="pill warn">−${s.shortfall} so far</span>`;
+        const cls = ["link", s.key === S.viewKey ? "cur" : ""].join(" ");
+        return `<tr class="${cls}" data-act="month" data-key="${esc(s.key)}">
+          <td>${esc(s.label)}</td><td class="num">${s.attended}/${s.required}</td><td class="num">${pct(s.wfoPct)}</td><td class="num">${s.creditsCounted}</td><td class="num">${pill}</td></tr>`;
+      }).join("");
+      return `<section class="card"><h2>Months</h2>
+        <table class="hist"><thead><tr><th>Month</th><th class="num">WFO</th><th class="num">Rate</th><th class="num">Credits</th><th class="num">Target</th></tr></thead><tbody>${rows}</tbody></table>
+      </section>`;
+    }
+
+    function settingsCard() {
+      const st = L.settingsOf(S.config);
+      const acts = (kind, x) => x.active
+        ? `<div class="set-act"><button class="btn" data-act="${kind === "category" ? "editCat" : "editField"}" data-name="${esc(x.name)}" aria-label="Edit ${esc(x.name)}">Edit</button>
+            <button class="btn rm" data-act="remove" data-kind="${kind}" data-name="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`
+        : `<div class="set-act"><button class="btn" data-act="restore" data-kind="${kind}" data-name="${esc(x.name)}" aria-label="Restore ${esc(x.name)}">Restore</button></div>`;
+      const listOf = (items, row) => {
+        const gone = items.filter((x) => !x.active);
+        return items.filter((x) => x.active).map(row).join("") +
+          (gone.length ? `<p class="set-sub">Removed · kept for days already marked</p>${gone.map(row).join("")}` : "");
+      };
+      const cats = listOf(S.config.categories, (c) => {
+        const h = [["sleep", c.sleep != null ? c.sleep : st.sleep], ["work", c.office], ["study", c.deep], ["family & leisure", c.family]].filter((x) => x[1]).map((x) => `${hrs(x[1])} h ${x[0]}`);
+        const meta = [c.type === "Other" ? "No effect on WFO" : `Counts as ${c.type}`].concat(h);
+        return `<div class="set-row ${c.active ? "" : "off"}"><div class="set-name ${typeClass(c.type)}"><i></i>${esc(c.name)}</div>
+          ${acts("category", c)}
+          <div class="set-meta">${esc(meta.join(" · "))}</div></div>`;
+      });
+      const fields = listOf(S.config.fields, (f) => {
+        const meta = [f.type === "tick" ? "Tick" : f.type === "multi" ? "Pick several" : "Text"];
+        if (f.bucket && f.hours) meta.push(`adds ${hrs(f.hours)} h ${bucketName(f.bucket).toLowerCase()}`);
+        const opts = f.type === "multi" && f.active
+          ? `<div class="chips">${f.options.map((o) => `<span class="chip opt">${esc(o)}<button data-act="removeOpt" data-col="${esc(f.name)}" data-val="${esc(o)}" aria-label="Remove ${esc(o)} from ${esc(f.name)}">✕</button></span>`).join("")}<button class="chip add" data-act="addOpt" data-col="${esc(f.name)}" aria-label="Add an option to ${esc(f.name)}">＋ Option</button></div>` : "";
+        return `<div class="set-row ${f.active ? "" : "off"}"><div class="set-name">${esc(f.name)}</div>
+          ${acts("field", f)}
+          <div class="set-meta">${esc(meta.join(" · "))}</div>${opts}</div>`;
+      });
+      const numInput = (name, label, val, max, step) =>
+        `<label class="f">${label}<input name="${name}" type="number" min="0" max="${max}" step="${step}" inputmode="decimal" value="${val}"></label>`;
+      return `<details class="card" id="settings" ${S.settingsOpen ? "open" : ""}>
+        <summary>Settings</summary>
+        <div class="set-block">
+          <div class="set-head"><h3>Targets and sleep</h3></div>
+          <form id="targets" class="set-grid" novalidate>
+            ${numInput("WFO_DAYS_PER_WEEK", "WFO days a week", st.perWeek, 5, 0.5)}
+            ${numInput("WFO_CREDITS_PER_QUARTER", "WFO Credits a quarter", st.creditLimit, 60, 1)}
+            ${numInput("SLEEP_HOURS", "Usual sleep hours", st.sleep, 16, 0.5)}
+            <button class="btn" type="submit">Save targets</button>
+          </form>
+          <p class="formula">A day category can have its own sleep hours. The rest use the usual hours.</p>
+        </div>
+        <div class="set-block">
+          <div class="set-head"><h3>Day categories</h3><button class="btn" data-act="addCat">＋ Category</button></div>${cats}
+        </div>
+        <div class="set-block">
+          <div class="set-head"><h3>Fields and options</h3><button class="btn" data-act="addField">＋ Field</button></div>${fields}
+        </div>
+        <div class="set-block">
+          <div class="set-head"><h3>Who can edit</h3></div>
+          <p class="set-meta" style="margin:0">${esc(S.allowedEmails.join(", "))}. Change this in the Sheet's Settings tab; it can't be changed from this page.</p>
+        </div>
+        <p class="formula">Changes apply from ${esc(L.monthLabel(L.parseISO(S.today).y, L.parseISO(S.today).m))}. Past months stay as they were.</p>
+      </details>`;
+    }
+
+    /* ===== Modals ========================================================= */
+    function modal({ title, body, submit, init, onInput, onSubmit }) {
+      const dlg = $("#modal");
+      dlg.innerHTML = `<form class="mform" novalidate>
+        <h3>${esc(title)}</h3>${body}
+        <p class="merr" hidden></p>
+        <div class="mact"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary" type="submit">${esc(submit)}</button></div>
+      </form>`;
+      const form = dlg.querySelector("form");
+      const err = form.querySelector(".merr");
+      const ok = form.querySelector('[type="submit"]');
+      form.querySelector("[data-close]").onclick = () => dlg.close();
+      if (init) init(form);
+      if (onInput) { form.addEventListener("input", (e) => onInput(form, e)); form.addEventListener("change", (e) => onInput(form, e)); }
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        ok.disabled = true;
+        try { await onSubmit(form); dlg.close(); }
+        catch (x) { err.textContent = x.message; err.hidden = false; if (x.auth) { dlg.close(); sessionExpired(); } }
+        finally { ok.disabled = false; }
+      };
+      dlg.showModal();
+      const firstInput = form.querySelector("input, select");
+      if (firstInput) firstInput.focus();
+    }
+    const fv = (form, n) => form.elements.namedItem(n);
+
+    /** Add a category, or edit the named one: its name, its hours, and (optionally) what it does to WFO. */
+    function categoryModal(name) {
+      const st = L.settingsOf(S.config);
+      const old = name ? L.findCategory(S.config, name) : null;
+      // Attendance is optional: a new category has no effect on WFO unless you say so.
+      const base = [["Other", "No effect"], ["WFO", "Counts as an office day"], ["Leave", "Day off"]];
+      const picks = old && !base.some(([t]) => t === old.type) ? [[old.type, `As now (${old.type})`]].concat(base) : base;
+      const start = old ? old.type : "Other";
+      let typed = !!old; // once hours are typed, changing the attendance choice leaves them alone
+      const typeOf = (form) => form.querySelector('[name="type"]:checked').value;
+      const KEYS = ["sleep", "office", "deep", "family"];
+      const fill = (form, h) => KEYS.forEach((k) => { fv(form, k).value = h[k] != null ? h[k] : st.sleep; });
+      const update = (form) => {
+        const n = KEYS.map((k) => +fv(form, k).value || 0);
+        const sum = n[0] + n[1] + n[2] + n[3];
+        const el = form.querySelector("[data-total]");
+        el.textContent = `${n[0]} sleep + ${n[1]} work + ${n[2]} study + ${n[3]} family = ${hrs(sum)} of 24 h` + (sum < 24 ? ` (${hrs(24 - sum)} h unaccounted)` : "");
+        el.classList.toggle("bad", sum > 24);
+        form.querySelector("[data-hint]").textContent = L.TYPE_INFO[typeOf(form)].hint;
+      };
+      const hourInput = (key, label) => `<label>${label}<input name="${key}" type="number" min="0" max="24" step="0.5" inputmode="decimal"></label>`;
+      modal({
+        title: old ? `Edit ${old.name}` : "Add a day category",
+        body: `${old ? "" : `<label class="f">Name<input name="name" maxlength="40" placeholder="e.g. Study day" autocomplete="off"></label>`}
+          <fieldset><legend>Hours in a day like this</legend>
+            <div class="hrs four">${hourInput("sleep", "Sleep")}${hourInput("office", "Work")}${hourInput("deep", "Study")}${hourInput("family", "Family &amp; leisure")}</div>
+          </fieldset>
+          <p class="total" data-total></p>
+          <div class="f">WFO attendance<div class="radios">${picks.map(([t, label]) =>
+          `<label><input type="radio" name="type" value="${esc(t)}" ${t === start ? "checked" : ""}> ${esc(label)}</label>`).join("")}</div></div>
+          <p class="hint" data-hint></p>`,
+        submit: old ? "Save" : "Add category",
+        init: (form) => { fill(form, old || L.TYPE_INFO[start]); update(form); },
+        onInput: (form, e) => {
+          if (e.target.type === "number") typed = true;
+          if (e.target.name === "type" && !typed) fill(form, L.TYPE_INFO[typeOf(form)]);
+          update(form);
+        },
+        async onSubmit(form) {
+          const category = { type: typeOf(form), sleep: fv(form, "sleep").value, office: fv(form, "office").value, deep: fv(form, "deep").value, family: fv(form, "family").value };
+          if (!old) category.name = fv(form, "name").value;
+          const c = L.validateCategory(category, S.config, old && old.name);
+          await changeConfig(old ? "updateCategory" : "addCategory", old ? { name: old.name, category } : { category });
+          toast(old ? `Saved “${c.name}”.` : `Added “${c.name}”.`);
+        }
+      });
+    }
+
+    function addOptionModal(col) {
+      modal({
+        title: `New option for ${col}`,
+        body: `<label class="f">Option<input name="option" maxlength="40" autocomplete="off" placeholder="e.g. System Design"></label>`,
+        submit: "Add option",
+        async onSubmit(form) {
+          const o = L.validateOption(col, fv(form, "option").value, S.config);
+          await changeConfig("addOption", { field: col, option: o.option });
+          toast(`Added “${o.option}”.`);
+        }
+      });
+    }
+
+    /** Ask before removing. Nothing already marked is lost, and the dialog says so. */
+    function removeModal(name, days, future, action, payload) {
+      const month = L.monthLabel(L.parseISO(S.today).y, L.parseISO(S.today).m);
+      modal({
+        title: `Remove ${name}?`,
+        body: `<p class="hint">${esc(future)}</p>
+          <p class="hint">${days ? `Used on ${plural(days, "day")} in ${esc(month)}. Days already marked keep it and still count.` : `Not used in ${esc(month)}.`} Past months don't change.</p>`,
+        submit: "Remove",
+        async onSubmit() {
+          await changeConfig(action, payload);
+          toast(`Removed “${name}”.`);
+        }
+      });
+    }
+    const daysUsing = (test) => { const mo = S.months[curKey()]; return mo ? mo.rows.filter((r) => test(r.values)).length : 0; };
+
+    /** Add a field, or edit the named one (its name and type stay fixed). */
+    function fieldModal(name) {
+      const old = name ? L.findField(S.config, name) : null;
+      const typeOf = (form) => old ? old.type : form.querySelector('[name="type"]:checked').value;
+      const bucketOpts = [["", "None"], ["office", "Work"], ["deep", "Study & personal work"], ["family", "Family & leisure"], ["health", "Exercise"]]
+        .map(([v, l]) => `<option value="${v}" ${old && old.bucket === v ? "selected" : ""}>${l}</option>`).join("");
+      const sync = (form) => {
+        const t = typeOf(form);
+        form.querySelectorAll("[data-for]").forEach((el) => { el.hidden = !el.dataset.for.split(" ").includes(t); });
+        fv(form, "hours").disabled = !fv(form, "bucket").value;
+      };
+      modal({
+        title: old ? `Edit ${old.name}` : "Add a field",
+        body: `${old ? "" : `<label class="f">Name<input name="name" maxlength="40" placeholder="e.g. Reading" autocomplete="off"></label>
+          <div class="f">Type<div class="radios">
+            <label><input type="radio" name="type" value="tick" checked> Tick</label>
+            <label><input type="radio" name="type" value="multi"> Multi-select</label>
+            <label><input type="radio" name="type" value="text"> Text</label></div></div>`}
+          <label class="f" data-for="multi">Options<input name="options" value="${esc(old ? old.options.join(", ") : "")}" placeholder="Comma-separated, e.g. Book, Article, Paper" autocomplete="off"></label>
+          <fieldset data-for="tick multi"><legend>Time it adds to a day (optional)</legend>
+            <div class="hrs" style="grid-template-columns:2fr 1fr">
+              <label>Counts as<select name="bucket" style="border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px">
+                ${bucketOpts}</select></label>
+              <label>Hours<input name="hours" type="number" min="0" max="12" step="0.5" value="${old && old.bucket ? old.hours : 1}" inputmode="decimal"></label>
+            </div></fieldset>
+          <p class="hint">Applies from ${esc(L.monthLabel(L.parseISO(S.today).y, L.parseISO(S.today).m))}. Past months keep their columns.</p>`,
+        submit: old ? "Save" : "Add field",
+        init: sync,
+        onInput: sync,
+        async onSubmit(form) {
+          const field = { type: typeOf(form), options: fv(form, "options").value, bucket: fv(form, "bucket").value, hours: fv(form, "hours").value };
+          if (!old) field.name = fv(form, "name").value;
+          const f = L.validateField(field, S.config, old && old.name);
+          await changeConfig(old ? "updateField" : "addField", old ? { name: old.name, field } : { field });
+          toast(old ? `Saved “${f.name}”.` : `Added “${f.name}”.`);
+        }
+      });
+    }
+
+    /* ===== Events ========================================================= */
+    document.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-act]");
+      if (!b || b.disabled) return;
+      const a = b.dataset.act;
+      if (a !== "text") flushText();
+      const holder = b.closest("[data-date]");
+      const iso = holder ? holder.dataset.date : null;
+      switch (a) {
+        case "cat": {
+          const cur = valueOf(iso, CAT);
+          setCell(iso, CAT, cur === b.dataset.val ? "" : b.dataset.val);
+          break;
+        }
+        case "tick": setCell(iso, b.dataset.col, !(valueOf(iso, b.dataset.col) === true)); break;
+        case "multi": {
+          const sel = L.splitList(valueOf(iso, b.dataset.col));
+          const i = sel.indexOf(b.dataset.val);
+          if (i >= 0) sel.splice(i, 1); else sel.push(b.dataset.val);
+          setCell(iso, b.dataset.col, sel.join(", "));
+          break;
+        }
+        case "day": if (b.dataset.d) openDaySheet(b.dataset.d); break;
+        case "sheetday": if (b.dataset.d) { S.sheetDate = b.dataset.d; render(); } break;
+        case "closesheet": $("#daySheet").close(); break;
+        case "month": openMonth(b.dataset.key); break;
+        case "addCat": categoryModal(); break;
+        case "editCat": categoryModal(b.dataset.name); break;
+        case "addOpt": addOptionModal(b.dataset.col); break;
+        case "addField": fieldModal(); break;
+        case "editField": fieldModal(b.dataset.name); break;
+        case "remove": {
+          const { kind, name } = b.dataset;
+          const isCat = kind === "category";
+          removeModal(name, daysUsing((v) => isCat ? v[CAT] === name : v[name]),
+            isCat ? "You won't be able to pick it for a day any more, and new months won't offer it. You can restore it later."
+              : "It won't show when you mark a day, and new months' tabs won't have this column. You can restore it later.",
+            "setActive", { kind, name, active: false });
+          break;
+        }
+        case "removeOpt": {
+          const { col, val } = b.dataset;
+          removeModal(val, daysUsing((v) => L.splitList(v[col]).includes(val)),
+            `It won't be offered under ${col} any more. You can add it again later.`, "removeOption", { field: col, option: val });
+          break;
+        }
+        case "restore":
+          b.disabled = true;
+          changeConfig("setActive", { kind: b.dataset.kind, name: b.dataset.name, active: true })
+            .then(() => toast(`Restored “${b.dataset.name}”.`))
+            .catch((e) => { b.disabled = false; toast(e.message, 5000); if (e.auth) sessionExpired(); });
+          break;
+        case "opensettings":
+          S.settingsOpen = true;
+          $("#daySheet").close();
+          render();
+          setTimeout(() => { const el = $("#settings"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 80);
+          break;
+        case "signout": signOut(); break;
+        case "mocksignin": lsSet("track:mock:signedin", "1"); enterOwner(); break;
+      }
+    });
+
+    document.addEventListener("submit", async (ev) => {
+      if (ev.target.id !== "targets") return;
+      ev.preventDefault();
+      const form = ev.target;
+      const settings = {};
+      new FormData(form).forEach((v, k) => { settings[k] = v; });
+      const btn = form.querySelector("button");
+      btn.disabled = true;
+      try {
+        L.validateSettings(settings);
+        await changeConfig("updateSettings", { settings });
+        toast("Targets saved.");
+      } catch (e) {
+        btn.disabled = false; // what was typed stays, so it can be corrected
+        toast(e.message, 5000);
+        if (e.auth) sessionExpired();
+      }
+    });
+
+    document.addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (!t.dataset || t.dataset.act !== "text") return;
+      textPending = { iso: t.closest("[data-date]").dataset.date, col: t.dataset.col, val: t.value };
+      clearTimeout(textTimer);
+      textTimer = setTimeout(flushText, 900);
+      saveState("Typing…");
+    });
+    document.addEventListener("focusout", (ev) => {
+      if (ev.target.dataset && ev.target.dataset.act === "text") flushText();
+    });
+    document.addEventListener("toggle", (ev) => {
+      if (ev.target.id === "settings") S.settingsOpen = ev.target.open;
+    }, true);
+
+    /** A new IST day or month while the page stays open: move to it, starting the new month's tab. */
+    function checkDate() {
+      const t = todayIST();
+      if (t === S.today) return;
+      const monthChanged = L.monthKeyOfDate(t) !== L.monthKeyOfDate(S.today);
+      S.today = t;
+      if (S.mode === "owner") {
+        if (monthChanged) { if ($("#daySheet").open) $("#daySheet").close(); enterOwner(); }
+        else render();
+      } else if (S.mode === "public") { S.pubMonth = null; loadPublic(); }
+    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { checkDate(); refresh(); } });
+    setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      checkDate();
+      // Refresh the 1-hour Google token before it lapses, so saves don't fail mid-day.
+      if (S.mode === "owner" && gisReady() && Auth.exp - Date.now() < 5 * 60000) google.accounts.id.prompt();
+    }, 60000);
+    window.addEventListener("beforeunload", flushText);
+
+    const sheet = $("#daySheet");
+    sheet.addEventListener("close", () => {
+      flushText();
+      if (sheet.open) return; // already reopened on another day
+      S.sheetDate = null;
+      document.body.classList.remove("noscroll");
+      if (S.mode === "owner") render();
+    });
+    sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); }); // tap outside closes
+
+    /* ===== Start ========================================================== */
+    (async function init() {
+      render();
+      if (MOCK) showBanner(`<span><b>Demo mode.</b> Data is kept in this browser only.${API_URL ? "" : " Set API_URL in index.html to use the Google Sheet."} Try <code>?mock&amp;today=YYYY-MM-DD</code> to see a month change.</span>`);
+      const signedIn = MOCK ? lsGet("track:mock:signedin") : Auth.load();
+      useClientId(lsGet("track:cid"));
+      if (signedIn) await enterOwner();
+      else await loadPublic();
+    })();
+  </script>
+</body>
+
+</html>

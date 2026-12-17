@@ -1,0 +1,3 @@
+# Private tracker: no crawling, indexing or scraping.
+User-agent: *
+Disallow: /
